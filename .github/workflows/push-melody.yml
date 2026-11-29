@@ -27,11 +27,15 @@ jobs:
           tool-cache: false
           docker-images: false
       - uses: actions/checkout@v4
+      # replicate/setup-cog no longer exists (404 since 2026-11): install the pinned Cog release and log in directly.
       - name: Set up Cog
-        uses: replicate/setup-cog@v2
-        with:
-          token: ${{ secrets.REPLICATE_CLI_AUTH_TOKEN }}
-          cog-version: v0.16.12
+        env:
+          REPLICATE_CLI_AUTH_TOKEN: ${{ secrets.REPLICATE_CLI_AUTH_TOKEN }}
+        run: |
+          sudo curl -fsSL -o /usr/local/bin/cog https://github.com/replicate/cog/releases/download/v0.16.12/cog_Linux_x86_64
+          sudo chmod +x /usr/local/bin/cog
+          cog --version
+          echo "$REPLICATE_CLI_AUTH_TOKEN" | cog login --token-stdin
       - name: Push
         working-directory: melody
         run: cog push r8.im/freeflowdev/melody-pitch
